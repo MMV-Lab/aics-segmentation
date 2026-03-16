@@ -1,4 +1,5 @@
 from itertools import combinations_with_replacement
+from typing import List
 
 import numpy as np
 from scipy import ndimage as ndi
@@ -21,11 +22,11 @@ def compute_3d_hessian_matrix(
     nd_array: np.ndarray
         nd array from which to compute the hessian matrix.
     sigma: float
-        Standard deviation used for the Gaussian kernel to smooth the array. Defaul is 1
+        Standard deviation used for the Gaussian kernel to smooth the array. Default is 1
     scale: bool
         whether the hessian elements will be scaled by sigma squared. Default is True
     whiteonblack: boolean
-        image is white objects on black blackground or not. Default is True
+        image is white objects on black background or not. Default is True
 
 
     Return:
@@ -54,7 +55,6 @@ def compute_3d_hessian_matrix(
 
     # create hessian matrix from hessian elements
     hessian_full = [[()] * ndim for x in range(ndim)]
-    # hessian_full = [[None] * ndim] * ndim
 
     for index, (ax0, ax1) in enumerate(combinations_with_replacement(range(ndim), 2)):
         element = hessian_elements[index]
@@ -76,7 +76,7 @@ def absolute_3d_hessian_eigenvalues(
     sigma: float = 1,
     scale: bool = True,
     whiteonblack: bool = True,
-):
+) -> List[np.ndarray]:
     """
     Eigenvalues of the hessian matrix calculated from the input array sorted by
     absolute value.
@@ -86,11 +86,11 @@ def absolute_3d_hessian_eigenvalues(
     nd_array: np.ndarray
         nd array from which to compute the hessian matrix.
     sigma: float
-        Standard deviation used for the Gaussian kernel to smooth the array. Defaul is 1
+        Standard deviation used for the Gaussian kernel to smooth the array. Default is 1
     scale: bool
         whether the hessian elements will be scaled by sigma squared. Default is True
     whiteonblack: boolean
-        image is white objects on black blackground or not. Default is True
+        image is white objects on black background or not. Default is True
 
     Return:
     ------------

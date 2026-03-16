@@ -1,5 +1,13 @@
+import logging
+
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib import cm
+
+from aicssegmentation.core.seg_dot import logSlice
+from .vessel import vesselness2D
+
+logger = logging.getLogger(__name__)
 
 
 def sliceViewer(im: np.ndarray, zz: int):
@@ -49,8 +57,6 @@ def random_colormap(nn: int = 10000):
     >>> # img_label is output of a label function and represent all connected components
     >>> plt.imshow(img_label, cmap=random_colormap())
     """
-    from matplotlib import cm
-
     viridis = cm.get_cmap("viridis", nn)
     for ii in range(nn):
         for jj in range(3):
@@ -101,8 +107,6 @@ def blob2dExplorer_single(im, sigma, th):
     >>>     )
     >>> );
     """
-    from aicssegmentation.core.seg_dot import logSlice
-
     bw = logSlice(im, (sigma[0], sigma[1], 1), th)
     plt.imshow(im)
     plt.show()
@@ -147,8 +151,6 @@ def fila2dExplorer_single(im, sigma, th):
     >>>     )
     >>> );
     """
-    from .vessel import vesselness2D
-
     tmp = vesselness2D(im, [sigma], tau=1, whiteonblack=True)
     plt.imshow(im)
     plt.show()
@@ -208,7 +210,7 @@ def segmentation_quick_view(seg: np.ndarray):
     """
     valid_pxl = np.unique(seg[seg > 0])
     if len(valid_pxl) < 1:
-        print("segmentation is empty")
+        logger.warning("segmentation is empty")
         return
 
     seg = seg > 0
@@ -218,7 +220,7 @@ def segmentation_quick_view(seg: np.ndarray):
     return seg
 
 
-def single_fluorescent_view(im):
+def single_fluorescent_view(im: np.ndarray) -> np.ndarray:
     """wrapper for visualizing an image stack in ITK viewer
 
     Parameter:
@@ -233,7 +235,8 @@ def single_fluorescent_view(im):
 
     """
 
-    assert len(im.shape) == 3
+    if len(im.shape) != 3:
+        raise ValueError("single_fluorescent_view expects a 3D image")
 
     im = im.astype(np.float32)
     im = (im - im.min()) / (im.max() - im.min())

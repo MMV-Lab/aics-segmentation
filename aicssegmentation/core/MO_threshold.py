@@ -1,4 +1,5 @@
 import numpy as np
+from typing import Tuple, Union
 from skimage.morphology import remove_small_objects, ball, dilation
 from skimage.filters import threshold_triangle, threshold_otsu
 from skimage.measure import label
@@ -47,6 +48,11 @@ def MO_low_level(
         global_tri = threshold_triangle(structure_img_smooth)
         global_median = np.percentile(structure_img_smooth, 50)
         th_low_level = (global_tri + global_median) / 2
+    else:
+        raise ValueError(
+            f"Unsupported global_thresh_method {global_thresh_method!r}. "
+            "Valid options: 'tri', 'triangle', 'med', 'median', 'ave', 'ave_tri_med'."
+        )
 
     bw_low_level = structure_img_smooth > th_low_level
     bw_low_level = remove_small_objects(bw_low_level, min_size=object_minArea, connectivity=1, out=bw_low_level)
@@ -115,7 +121,7 @@ def MO(
     local_adjust: float = 0.98,
     return_object: bool = False,
     dilate: bool = False,
-):
+) -> Union[Tuple[np.ndarray, np.ndarray], np.ndarray]:
     """
     Implementation of "Masked Object Thresholding" algorithm. Specifically, the
     algorithm is a hybrid thresholding method combining two levels of thresholds.

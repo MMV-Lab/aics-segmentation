@@ -2,8 +2,11 @@ from typing import List
 
 import numpy as np
 from scipy.ndimage import distance_transform_edt
+from skimage.feature import peak_local_max
+from skimage.filters import threshold_otsu, threshold_triangle
 from skimage.measure import label, regionprops
 from skimage.morphology import ball, disk, dilation, erosion, medial_axis, remove_small_objects
+from skimage.segmentation import watershed
 
 
 def hole_filling(bw: np.ndarray, hole_min: int, hole_max: int, fill_2d: bool = True) -> np.ndarray:
@@ -62,13 +65,12 @@ def hole_filling(bw: np.ndarray, hole_min: int, hole_max: int, fill_2d: bool = T
             too_small_mask = too_small[background_lab]
             fill_out[too_small_mask] = 0
     else:
-        print("error in image shape")
-        return
+        raise ValueError("hole_filling expects a 2D or 3D image")
 
     return np.logical_or(bw, fill_out)
 
 
-def size_filter(img: np.ndarray, min_size: int, method: str = "3D", connectivity: int = 1):
+def size_filter(img: np.ndarray, min_size: int, method: str = "3D", connectivity: int = 1) -> np.ndarray:
     """size filter
 
     Parameters:
@@ -82,7 +84,8 @@ def size_filter(img: np.ndarray, min_size: int, method: str = "3D", connectivity
     connnectivity: int
         the connectivity to use when computing object size
     """
-    assert len(img.shape) == 3, "image has to be 3D"
+    if len(img.shape) != 3:
+        raise ValueError("size_filter expects a 3D image")
     if method == "3D":
         return remove_small_objects(img > 0, min_size=min_size, connectivity=connectivity)
     elif method == "slice_by_slice":
@@ -241,15 +244,14 @@ def get_middle_frame(struct_img: np.ndarray, method: str = "z") -> int:
         mid_frame = struct_img.shape[0] // 2
 
     else:
-        print("unsupported method")
-        quit()
+        raise ValueError(f"unsupported method {method!r}")
 
     return mid_frame
 
 
 def get_3dseed_from_mid_frame(
     bw: np.ndarray,
-    stack_shape: List = None,
+    stack_shape: List[int] = None,
     mid_frame: int = -1,
     hole_min: int = 1,
     bg_seed: bool = True,
@@ -273,8 +275,6 @@ def get_3dseed_from_mid_frame(
         bg_seed=True will add a background seed at the first frame (z=0).
 
     """
-    from skimage.morphology import remove_small_objects
-
     out = remove_small_objects(bw > 0, hole_min)
 
     out1 = label(out)
@@ -300,7 +300,8 @@ def remove_hot_pixel(seg: np.ndarray) -> np.ndarray:
     remove hot pixel from segmentation
     """
 
-    assert len(seg.shape) == 3, "input segmentation must be 3D"
+    if len(seg.shape) != 3:
+        raise ValueError("remove_hot_pixel expects a 3D segmentation")
 
     # make sure the segmentation is 0/1
     seg = seg.astype(np.uint8)
@@ -353,8 +354,6 @@ def get_seed_for_objects(
         bg_seed=True will add a background seed at the first frame (z=0).
 
     """
-    from skimage.morphology import remove_small_objects
-
     # determine middle slice
     mid_z = get_middle_frame(raw, method="intensity")
 
@@ -386,7 +385,7 @@ def get_seed_for_objects(
     return seed.astype(int)
 
 
-def segmentation_union(seg: List) -> np.ndarray:
+def segmentation_union(seg: List[np.ndarray]) -> np.ndarray:
     """merge multiple segmentations into a single result
 
     Parameters
@@ -398,7 +397,7 @@ def segmentation_union(seg: List) -> np.ndarray:
     return np.logical_or.reduce(seg)
 
 
-def segmentation_intersection(seg: List) -> np.ndarray:
+def segmentation_intersection(seg: List[np.ndarray]) -> np.ndarray:
     """get the intersection of multiple segmentations into a single result
 
     Parameters
@@ -410,7 +409,7 @@ def segmentation_intersection(seg: List) -> np.ndarray:
     return np.logical_and.reduce(seg)
 
 
-def segmentation_xor(seg: List) -> np.ndarray:
+def segmentation_xor(seg: List[np.ndarray]) -> np.ndarray:
     """get the XOR of multiple segmentations into a single result
 
     Parameters
@@ -435,8 +434,6 @@ def remove_index_object(label: np.ndarray, id_to_remove: List[int] = [1], in_pla
 
 
 def peak_local_max_wrapper(struct_img_for_peak: np.ndarray, bw: np.ndarray) -> np.ndarray:
-    from skimage.feature import peak_local_max
-
     local_maxi = peak_local_max(struct_img_for_peak, labels=label(bw), min_distance=2)
     local_maxi_image = np.zeros_like(struct_img_for_peak)
     local_maxi_image[tuple(local_maxi.T)] = True
@@ -444,11 +441,6 @@ def peak_local_max_wrapper(struct_img_for_peak: np.ndarray, bw: np.ndarray) -> n
 
 
 def watershed_wrapper(bw: np.ndarray, local_maxi: np.ndarray) -> np.ndarray:
-    from scipy.ndimage import distance_transform_edt
-    from skimage.measure import label
-    from skimage.morphology import dilation, ball
-    from skimage.segmentation import watershed
-
     distance = distance_transform_edt(bw)
     im_watershed = watershed(
         -distance,
@@ -498,10 +490,7 @@ def prune_z_slices(bw: np.ndarray):
     return seg
 
 
-def cell_local_adaptive_threshold(structure_img_smooth: np.ndarray, cell_wise_min_area: int):
-    from skimage.filters import threshold_triangle, threshold_otsu
-    from skimage.morphology import dilation
-
+def cell_local_adaptive_threshold(structure_img_smooth: np.ndarray, cell_wise_min_area: int) -> np.ndarray:
     # cell-wise local adaptive thresholding
     th_low_level = threshold_triangle(structure_img_smooth)
 
