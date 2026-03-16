@@ -62,6 +62,7 @@ test: ## run pytest with coverage report
 	pytest --cov=aicssegmentation --cov-report xml --cov-report term
 
 lint: ## run a lint check / report
+	ruff check aicssegmentation
 	flake8 aicssegmentation --count --verbose --show-source --statistics
 	black --check --exclude vendor aicssegmentation
 
