@@ -1,19 +1,21 @@
-import numpy as np
-from typing import Union
 from pathlib import Path
-from skimage.morphology import remove_small_objects, ball, dilation
+from typing import Union
+
+import numpy as np
+from scipy.ndimage import zoom
+from skimage.filters import threshold_otsu, threshold_triangle
+from skimage.measure import label
+from skimage.morphology import ball, dilation, remove_small_objects
+
+from aicssegmentation.core.output_utils import (
+    generate_segmentation_contour,
+    save_segmentation,
+)
 from aicssegmentation.core.pre_processing_utils import (
-    intensity_normalization,
     image_smoothing_gaussian_3d,
+    intensity_normalization,
 )
 from aicssegmentation.core.seg_dot import dot_slice_by_slice
-from skimage.filters import threshold_triangle, threshold_otsu
-from skimage.measure import label
-from aicssegmentation.core.output_utils import (
-    save_segmentation,
-    generate_segmentation_contour,
-)
-from scipy.ndimage import zoom
 
 
 def Workflow_npm1(

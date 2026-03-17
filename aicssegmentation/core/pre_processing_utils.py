@@ -1,8 +1,9 @@
 import logging
-import numpy as np
 from typing import List
-from scipy.stats import norm
+
+import numpy as np
 from scipy.ndimage import gaussian_filter
+from scipy.stats import norm
 
 try:
     import itk

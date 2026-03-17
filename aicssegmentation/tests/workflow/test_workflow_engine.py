@@ -1,13 +1,14 @@
-from aicssegmentation.exceptions import ArgumentNullError
-from aicssegmentation.workflow.workflow import Workflow
-import pytest
-import numpy as np
-
 from unittest.mock import MagicMock, create_autospec
-from aicssegmentation.workflow.workflow_config import WorkflowConfig
-from aicssegmentation.workflow.workflow_engine import WorkflowEngine
-from aicssegmentation.workflow.workflow_definition import PrebuiltWorkflowDefinition, WorkflowDefinition
+
+import numpy as np
+import pytest
+
+from aicssegmentation.exceptions import ArgumentNullError
 from aicssegmentation.util.directories import Directories
+from aicssegmentation.workflow.workflow import Workflow
+from aicssegmentation.workflow.workflow_config import WorkflowConfig
+from aicssegmentation.workflow.workflow_definition import PrebuiltWorkflowDefinition, WorkflowDefinition
+from aicssegmentation.workflow.workflow_engine import WorkflowEngine
 
 
 class TestWorkflowEngine:

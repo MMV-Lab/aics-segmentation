@@ -2,8 +2,8 @@ from pathlib import Path
 from typing import Sequence
 
 import numpy as np
-from skimage.morphology import erosion, ball
 from aicsimageio.writers import OmeTiffWriter
+from skimage.morphology import ball, erosion
 
 
 def save_segmentation(

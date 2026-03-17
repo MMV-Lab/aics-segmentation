@@ -1,8 +1,10 @@
-import numpy as np
 import copy
 from typing import Sequence
-from .utils import divide_nonzero
+
+import numpy as np
+
 from .hessian import absolute_3d_hessian_eigenvalues
+from .utils import divide_nonzero
 
 
 def filament_3d_wrapper(struct_img: np.ndarray, f3_param: Sequence[Sequence[float]]) -> np.ndarray:

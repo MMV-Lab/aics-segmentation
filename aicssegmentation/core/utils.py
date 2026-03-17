@@ -5,7 +5,7 @@ from scipy.ndimage import distance_transform_edt
 from skimage.feature import peak_local_max
 from skimage.filters import threshold_otsu, threshold_triangle
 from skimage.measure import label, regionprops
-from skimage.morphology import ball, disk, dilation, erosion, medial_axis, remove_small_objects
+from skimage.morphology import ball, dilation, disk, erosion, medial_axis, remove_small_objects
 from skimage.segmentation import watershed
 
 

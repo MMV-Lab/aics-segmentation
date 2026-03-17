@@ -1,9 +1,9 @@
 import pytest
-
 from aicsimageio import imread
-from aicssegmentation.workflow import WorkflowEngine
-from . import SUPPORTED_STRUCTURE_NAMES
 
+from aicssegmentation.workflow import WorkflowEngine
+
+from . import SUPPORTED_STRUCTURE_NAMES
 
 IMG_SCALING = {"cetn2": 5100}
 

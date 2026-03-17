@@ -1,23 +1,22 @@
-import numpy as np
-from typing import Union
 from pathlib import Path
-from skimage.morphology import remove_small_objects, dilation, ball
+from typing import Union
+
+import numpy as np
+from scipy.ndimage import distance_transform_edt, zoom
+from skimage.measure import label
+from skimage.morphology import ball, dilation, remove_small_objects
 from skimage.segmentation import watershed
 
+from aicssegmentation.core.output_utils import (
+    generate_segmentation_contour,
+    save_segmentation,
+)
 from aicssegmentation.core.pre_processing_utils import (
-    intensity_normalization,
     image_smoothing_gaussian_slice_by_slice,
+    intensity_normalization,
 )
 from aicssegmentation.core.seg_dot import dot_3d
 from aicssegmentation.core.utils import peak_local_max_wrapper
-
-from scipy.ndimage import distance_transform_edt
-from skimage.measure import label
-from aicssegmentation.core.output_utils import (
-    save_segmentation,
-    generate_segmentation_contour,
-)
-from scipy.ndimage import zoom
 
 
 def Workflow_dsp(

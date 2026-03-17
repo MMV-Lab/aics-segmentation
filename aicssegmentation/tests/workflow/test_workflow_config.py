@@ -1,10 +1,12 @@
-import pytest
 import json
-
 from pathlib import Path
-from aicssegmentation.workflow.workflow_config import WorkflowConfig
+
+import pytest
+
 from aicssegmentation.util.directories import Directories
-from aicssegmentation.workflow.workflow_definition import WorkflowDefinition, PrebuiltWorkflowDefinition
+from aicssegmentation.workflow.workflow_config import WorkflowConfig
+from aicssegmentation.workflow.workflow_definition import PrebuiltWorkflowDefinition, WorkflowDefinition
+
 from . import SUPPORTED_STRUCTURE_NAMES
 
 
@@ -25,11 +27,11 @@ class TestWorkflowConfig:
     @pytest.mark.parametrize("name", [None, "", "  "])
     def test_get_workflow_definition_empty_name_fails(self, name):
         with pytest.raises(ValueError):
-            workflow_def = self._workflow_config.get_workflow_definition(name)
+            self._workflow_config.get_workflow_definition(name)
 
     def test_get_workflow_definition_unavailable_workflow_fails(self):
         with pytest.raises(ValueError):
-            workflow_def = self._workflow_config.get_workflow_definition("unsupported workflow")
+            self._workflow_config.get_workflow_definition("unsupported workflow")
 
     @pytest.mark.parametrize("name", SUPPORTED_STRUCTURE_NAMES)
     def test_get_workflow_definition(self, name):

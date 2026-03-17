@@ -37,6 +37,9 @@ jobs:
       run: |
         python -m pip install --upgrade pip
         pip install .[test] --verbose
+    - name: Lint with Ruff
+      run: |
+        ruff check aicssegmentation
     - name: Lint with flake8
       run: |
         flake8 aicssegmentation --count --verbose --show-source --statistics

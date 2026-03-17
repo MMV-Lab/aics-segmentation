@@ -1,8 +1,9 @@
-import numpy as np
 from typing import Tuple, Union
-from skimage.morphology import remove_small_objects, ball, dilation
-from skimage.filters import threshold_triangle, threshold_otsu
+
+import numpy as np
+from skimage.filters import threshold_otsu, threshold_triangle
 from skimage.measure import label
+from skimage.morphology import ball, dilation, remove_small_objects
 
 
 def MO_low_level(

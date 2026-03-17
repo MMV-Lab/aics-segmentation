@@ -1,18 +1,20 @@
-import numpy as np
-from typing import Union
 from pathlib import Path
+from typing import Union
+
+import numpy as np
+from scipy.ndimage import zoom
 from skimage.morphology import remove_small_objects
+
+from aicssegmentation.core.output_utils import (
+    generate_segmentation_contour,
+    save_segmentation,
+)
 from aicssegmentation.core.pre_processing_utils import (
-    intensity_normalization,
     image_smoothing_gaussian_slice_by_slice,
+    intensity_normalization,
 )
 from aicssegmentation.core.seg_dot import dot_3d
-from aicssegmentation.core.output_utils import (
-    save_segmentation,
-    generate_segmentation_contour,
-)
 from aicssegmentation.core.utils import hole_filling
-from scipy.ndimage import zoom
 
 
 def Workflow_rab5a(

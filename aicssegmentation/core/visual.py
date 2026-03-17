@@ -1,10 +1,11 @@
 import logging
 
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
 from matplotlib import cm
 
 from aicssegmentation.core.seg_dot import logSlice
+
 from .vessel import vesselness2D
 
 logger = logging.getLogger(__name__)
