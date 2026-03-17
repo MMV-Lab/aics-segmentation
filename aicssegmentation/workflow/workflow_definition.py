@@ -1,10 +1,12 @@
-import numpy as np
-
-from aicsimageio import imread
-from typing import List
 from dataclasses import dataclass
-from aicssegmentation.util.lazy import lazy_property
+from typing import List
+
+import numpy as np
+from aicsimageio import imread
+
 from aicssegmentation.util.directories import Directories
+from aicssegmentation.util.lazy import lazy_property
+
 from .workflow_step import WorkflowStep
 
 

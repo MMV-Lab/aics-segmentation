@@ -1,10 +1,11 @@
 import json
-
 from pathlib import Path
 from typing import Dict, List
+
 from aicssegmentation.util.directories import Directories
-from .segmenter_function import SegmenterFunction, FunctionParameter, WidgetType
-from .workflow_definition import WorkflowDefinition, PrebuiltWorkflowDefinition
+
+from .segmenter_function import FunctionParameter, SegmenterFunction, WidgetType
+from .workflow_definition import PrebuiltWorkflowDefinition, WorkflowDefinition
 from .workflow_step import WorkflowStep, WorkflowStepCategory
 
 

@@ -1,11 +1,13 @@
-import numpy as np
 import copy
-from typing import List
-from .utils import divide_nonzero
+from typing import Sequence
+
+import numpy as np
+
 from .hessian import absolute_3d_hessian_eigenvalues
+from .utils import divide_nonzero
 
 
-def filament_3d_wrapper(struct_img: np.ndarray, f3_param: List[List]):
+def filament_3d_wrapper(struct_img: np.ndarray, f3_param: Sequence[Sequence[float]]) -> np.ndarray:
     """wrapper for 3d filament filter
 
     Parameters:
@@ -29,17 +31,18 @@ def filament_3d_wrapper(struct_img: np.ndarray, f3_param: List[List]):
     T. Jerman, et al. Enhancement of vascular structures in 3D and 2D angiographic
     images. IEEE transactions on medical imaging. 2016 Apr 4;35(9):2107-18.
     """
-    assert len(struct_img.shape) == 3, "image has to be 3D"
+    if len(struct_img.shape) != 3:
+        raise ValueError("filament_3d_wrapper expects a 3D image")
     bw = np.zeros(struct_img.shape, dtype=bool)
     for fid in range(len(f3_param)):
         sigma = f3_param[fid][0]
         eigenvalues = absolute_3d_hessian_eigenvalues(struct_img, sigma=sigma, scale=True, whiteonblack=True)
-        responce = compute_vesselness3D(eigenvalues[1], eigenvalues[2], tau=1)
-        bw = np.logical_or(bw, responce > f3_param[fid][1])
+        response = compute_vesselness3D(eigenvalues[1], eigenvalues[2], tau=1)
+        bw = np.logical_or(bw, response > f3_param[fid][1])
     return bw
 
 
-def filament_2d_wrapper(struct_img: np.ndarray, f2_param: List[List]):
+def filament_2d_wrapper(struct_img: np.ndarray, f2_param: Sequence[Sequence[float]]) -> np.ndarray:
     """wrapper for 2d filament filter
 
     Parameters:
@@ -71,8 +74,8 @@ def filament_2d_wrapper(struct_img: np.ndarray, f2_param: List[List]):
         for fid in range(len(f2_param)):
             sigma = f2_param[fid][0]
             eigenvalues = absolute_3d_hessian_eigenvalues(struct_img, sigma=sigma, scale=True, whiteonblack=True)
-            responce = compute_vesselness2D(eigenvalues[1], tau=1)
-            bw = np.logical_or(bw, responce > f2_param[fid][1])
+            response = compute_vesselness2D(eigenvalues[1], tau=1)
+            bw = np.logical_or(bw, response > f2_param[fid][1])
     elif len(struct_img.shape) == 3:
         mip = np.amax(struct_img, axis=0)
         for fid in range(len(f2_param)):
@@ -82,13 +85,19 @@ def filament_2d_wrapper(struct_img: np.ndarray, f2_param: List[List]):
             for zz in range(struct_img.shape[0]):
                 tmp = np.concatenate((struct_img[zz, :, :], mip), axis=1)
                 eigenvalues = absolute_3d_hessian_eigenvalues(tmp, sigma=sigma, scale=True, whiteonblack=True)
-                responce = compute_vesselness2D(eigenvalues[1], tau=1)
-                res[zz, :, : struct_img.shape[2] - 3] = responce[:, : struct_img.shape[2] - 3]
+                response = compute_vesselness2D(eigenvalues[1], tau=1)
+                res[zz, :, : struct_img.shape[2] - 3] = response[:, : struct_img.shape[2] - 3]
             bw = np.logical_or(bw, res > f2_param[fid][1])
     return bw
 
 
-def vesselness3D(nd_array: np.ndarray, sigmas: List, tau=1, whiteonblack=True, cutoff: float = -1):
+def vesselness3D(
+    nd_array: np.ndarray,
+    sigmas: Sequence[float],
+    tau: float = 1,
+    whiteonblack: bool = True,
+    cutoff: float = -1,
+) -> np.ndarray:
     """Multi-scale 3D filament filter
 
     Parameters:
@@ -115,7 +124,7 @@ def vesselness3D(nd_array: np.ndarray, sigmas: List, tau=1, whiteonblack=True, c
     """
 
     if not nd_array.ndim == 3:
-        raise (ValueError("Only 3 dimensions is currently supported"))
+        raise ValueError("Only 3 dimensions is currently supported")
 
     # adapted from https://github.com/scikit-image/scikit-image/blob/master/skimage/filters/_frangi.py#L74  # noqa E501
     if np.any(np.asarray(sigmas) < 0.0):
@@ -143,11 +152,11 @@ def vesselness3D(nd_array: np.ndarray, sigmas: List, tau=1, whiteonblack=True, c
 
 def vesselness2D(
     nd_array: np.ndarray,
-    sigmas: List,
+    sigmas: Sequence[float],
     tau: float = 1,
     whiteonblack: bool = True,
     cutoff: float = -1,
-):
+) -> np.ndarray:
     """Multi-scale 2D filament filter
 
     Parameters:
@@ -174,7 +183,7 @@ def vesselness2D(
     """
 
     if not nd_array.ndim == 2:
-        raise (ValueError("Only 2 dimensions is currently supported"))
+        raise ValueError("Only 2 dimensions is currently supported")
 
     # adapted from https://github.com/scikit-image/scikit-image/blob/master/skimage/filters/_frangi.py#L74  # noqa E501
     if np.any(np.asarray(sigmas) < 0.0):
@@ -203,11 +212,11 @@ def vesselness2D(
 def vesselness2D_single_slice(
     nd_array: np.ndarray,
     single_z: int,
-    sigmas: List,
+    sigmas: Sequence[float],
     tau: float = 1,
     whiteonblack: bool = True,
     cutoff: float = -1,
-):
+) -> np.ndarray:
     """Multi-scale 2D filament filter
 
     Parameters:
@@ -236,7 +245,7 @@ def vesselness2D_single_slice(
     """
 
     if not nd_array.ndim == 3:
-        raise (ValueError("Only 3 dimensions is currently supported"))
+        raise ValueError("Only 3 dimensions is currently supported")
 
     # adapted from https://github.com/scikit-image/scikit-image/blob/master/skimage/filters/_frangi.py#L74  # noqa E501
     if np.any(np.asarray(sigmas) < 0.0):
@@ -253,11 +262,11 @@ def vesselness2D_single_slice(
 
 def vesselnessSliceBySlice(
     nd_array: np.ndarray,
-    sigmas: List,
+    sigmas: Sequence[float],
     tau: float = 1,
     whiteonblack: bool = True,
     cutoff: float = -1,
-):
+) -> np.ndarray:
     """
     wrapper for applying multi-scale 2D filament filter on 3D images in a
     slice by slice fashion
@@ -293,7 +302,7 @@ def vesselnessSliceBySlice(
         return response > cutoff
 
 
-def compute_vesselness3D(eigen2, eigen3, tau):
+def compute_vesselness3D(eigen2: np.ndarray, eigen3: np.ndarray, tau: float) -> np.ndarray:
     """backend for computing 3D filament filter"""
 
     lambda3m = copy.copy(eigen3)
@@ -309,7 +318,7 @@ def compute_vesselness3D(eigen2, eigen3, tau):
     return response
 
 
-def compute_vesselness2D(eigen2, tau):
+def compute_vesselness2D(eigen2: np.ndarray, tau: float) -> np.ndarray:
     """backend for computing 2D filament filter"""
 
     Lambda3 = copy.copy(eigen2)

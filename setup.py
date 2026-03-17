@@ -20,6 +20,7 @@ test_requirements = [
     "pytest>=7.1.1",
     "pytest-cov>=2.9.0",
     "pytest-raises>=0.11",
+    "ruff>=0.6.0",
     "napari",
 ]
 

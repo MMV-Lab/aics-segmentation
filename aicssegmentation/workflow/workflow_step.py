@@ -1,9 +1,10 @@
 import importlib
-import numpy as np
-
 from dataclasses import dataclass
 from enum import Enum
-from typing import Dict, List, Any
+from typing import Any, Dict, List
+
+import numpy as np
+
 from .segmenter_function import SegmenterFunction
 
 

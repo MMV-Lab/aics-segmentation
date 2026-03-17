@@ -1,9 +1,9 @@
 import importlib
+from pathlib import Path
+
 import numpy as np
 import pytest
-
 from aicsimageio import imread
-from pathlib import Path
 from aicsimageio.writers import OmeTiffWriter
 
 AGREE_THRESH = 0.997

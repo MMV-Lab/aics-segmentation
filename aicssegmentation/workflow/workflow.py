@@ -1,11 +1,13 @@
-import numpy as np
 import logging
-
 from typing import Any, Dict, List
-from aicssegmentation.exceptions import ArgumentNullError
-from .workflow_step import WorkflowStep
-from .workflow_definition import WorkflowDefinition
+
+import numpy as np
 from napari.layers import Image
+
+from aicssegmentation.exceptions import ArgumentNullError
+
+from .workflow_definition import WorkflowDefinition
+from .workflow_step import WorkflowStep
 
 log = logging.getLogger(__name__)
 
