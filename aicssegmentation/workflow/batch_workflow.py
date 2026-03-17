@@ -1,12 +1,14 @@
-import numpy as np
-
 from datetime import datetime
+from pathlib import Path
 from typing import List, Union
+
+import numpy as np
 from aicsimageio import AICSImage
 from aicsimageio.writers import OmeTiffWriter
-from pathlib import Path
-from aicssegmentation.util.filesystem import FileSystemUtilities
+
 from aicssegmentation.exceptions import ArgumentNullError
+from aicssegmentation.util.filesystem import FileSystemUtilities
+
 from .workflow import Workflow
 from .workflow_definition import WorkflowDefinition
 

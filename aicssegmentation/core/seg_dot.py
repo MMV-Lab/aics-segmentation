@@ -1,9 +1,10 @@
+from typing import Sequence
+
 import numpy as np
-from typing import List
 from scipy.ndimage import gaussian_laplace
 
 
-def dot_3d(struct_img: np.ndarray, log_sigma: float, cutoff=-1):
+def dot_3d(struct_img: np.ndarray, log_sigma: float, cutoff: float = -1) -> np.ndarray:
     """apply 3D spot filter on a 3D image
 
     Parameters:
@@ -19,15 +20,17 @@ def dot_3d(struct_img: np.ndarray, log_sigma: float, cutoff=-1):
         the cutoff value to apply on the filter result. If the cutoff is
         negative, no cutoff will be applied. Default is -1
     """
-    assert len(struct_img.shape) == 3
-    responce = -1 * (log_sigma**2) * gaussian_laplace(struct_img, log_sigma)
+    if struct_img.ndim != 3:
+        raise ValueError("dot_3d expects a 3D image")
+
+    response = -1 * (log_sigma**2) * gaussian_laplace(struct_img, log_sigma)
     if cutoff < 0:
-        return responce
+        return response
     else:
-        return responce > cutoff
+        return response > cutoff
 
 
-def dot_2d(struct_img, log_sigma, cutoff=-1):
+def dot_2d(struct_img: np.ndarray, log_sigma: float, cutoff: float = -1) -> np.ndarray:
     """apply 2D spot filter on a 2D image
 
     Parameters:
@@ -43,15 +46,17 @@ def dot_2d(struct_img, log_sigma, cutoff=-1):
         the cutoff value to apply on the filter result. If the cutoff is
         negative, no cutoff will be applied. Default is -1
     """
-    assert len(struct_img.shape) == 2
-    responce = -1 * (log_sigma**2) * gaussian_laplace(struct_img, log_sigma)
+    if struct_img.ndim != 2:
+        raise ValueError("dot_2d expects a 2D image")
+
+    response = -1 * (log_sigma**2) * gaussian_laplace(struct_img, log_sigma)
     if cutoff < 0:
-        return responce
+        return response
     else:
-        return responce > cutoff
+        return response > cutoff
 
 
-def dot_3d_wrapper(struct_img: np.ndarray, s3_param: List):
+def dot_3d_wrapper(struct_img: np.ndarray, s3_param: Sequence[Sequence[float]]) -> np.ndarray:
     """wrapper for 3D spot filter
 
     Parameters:
@@ -73,12 +78,12 @@ def dot_3d_wrapper(struct_img: np.ndarray, s3_param: List):
     bw = np.zeros(struct_img.shape, dtype=bool)
     for fid in range(len(s3_param)):
         log_sigma = s3_param[fid][0]
-        responce = -1 * (log_sigma**2) * gaussian_laplace(struct_img, log_sigma)
-        bw = np.logical_or(bw, responce > s3_param[fid][1])
+        response = -1 * (log_sigma**2) * gaussian_laplace(struct_img, log_sigma)
+        bw = np.logical_or(bw, response > s3_param[fid][1])
     return bw
 
 
-def logSlice(image: np.ndarray, sigma_list: List, threshold: float):
+def logSlice(image: np.ndarray, sigma_list: Sequence[float], threshold: float) -> np.ndarray:
     """apply multi-scale 2D spot filter on a 2D image and binarize with threshold
 
     Parameters:
@@ -101,7 +106,7 @@ def logSlice(image: np.ndarray, sigma_list: List, threshold: float):
     return seg
 
 
-def dot_slice_by_slice(struct_img: np.ndarray, log_sigma: float, cutoff=-1):
+def dot_slice_by_slice(struct_img: np.ndarray, log_sigma: float, cutoff: float = -1) -> np.ndarray:
     """apply 2D spot filter on 3D image slice by slice
 
     Parameters:
@@ -127,7 +132,7 @@ def dot_slice_by_slice(struct_img: np.ndarray, log_sigma: float, cutoff=-1):
         return res > cutoff
 
 
-def dot_2d_slice_by_slice_wrapper(struct_img: np.ndarray, s2_param: List):
+def dot_2d_slice_by_slice_wrapper(struct_img: np.ndarray, s2_param: Sequence[Sequence[float]]) -> np.ndarray:
     """wrapper for 2D spot filter on 3D image slice by slice
 
     Parameters:
@@ -149,8 +154,8 @@ def dot_2d_slice_by_slice_wrapper(struct_img: np.ndarray, s2_param: List):
     bw = np.zeros(struct_img.shape, dtype=bool)
     for fid in range(len(s2_param)):
         log_sigma = s2_param[fid][0]
-        responce = np.zeros_like(struct_img)
+        response = np.zeros_like(struct_img)
         for zz in range(struct_img.shape[0]):
-            responce[zz, :, :] = -1 * (log_sigma**2) * gaussian_laplace(struct_img[zz, :, :], log_sigma)
-        bw = np.logical_or(bw, responce > s2_param[fid][1])
+            response[zz, :, :] = -1 * (log_sigma**2) * gaussian_laplace(struct_img[zz, :, :], log_sigma)
+        bw = np.logical_or(bw, response > s2_param[fid][1])
     return bw

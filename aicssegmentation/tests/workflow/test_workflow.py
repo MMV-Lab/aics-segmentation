@@ -1,8 +1,8 @@
 import numpy as np
+from skimage import data
 
 from aicssegmentation.workflow.workflow import Workflow
 from aicssegmentation.workflow.workflow_config import WorkflowConfig
-from skimage import data
 
 
 class TestWorkflow:

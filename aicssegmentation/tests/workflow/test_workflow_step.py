@@ -1,11 +1,11 @@
-from aicssegmentation.workflow.segmenter_function import FunctionParameter, WidgetType
-import pytest
 import numpy as np
+import pytest
 
+from aicssegmentation.workflow.segmenter_function import FunctionParameter, WidgetType
 from aicssegmentation.workflow.workflow_step import (
+    SegmenterFunction,
     WorkflowStep,
     WorkflowStepCategory,
-    SegmenterFunction,
 )
 
 

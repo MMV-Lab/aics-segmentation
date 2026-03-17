@@ -1,16 +1,17 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-import numpy as np
-import os
-import sys
-import logging
 import argparse
-import traceback
 import importlib
+import logging
+import os
 import pathlib
+import sys
+import traceback
 from glob import glob
+
 import aicsimageio
+import numpy as np
 
 ###############################################################################
 # Global Objects

@@ -1,11 +1,12 @@
+from pathlib import Path
+from unittest import mock
+
 import numpy as np
 import pytest
-
-from unittest import mock
-from aicsimageio.writers.ome_tiff_writer import OmeTiffWriter
-from pathlib import Path
 from aicsimageio import AICSImage
+from aicsimageio.writers.ome_tiff_writer import OmeTiffWriter
 from numpy import random
+
 from aicssegmentation.workflow.batch_workflow import BatchWorkflow
 from aicssegmentation.workflow.workflow_config import WorkflowConfig
 

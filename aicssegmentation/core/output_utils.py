@@ -1,7 +1,9 @@
 from pathlib import Path
+from typing import Sequence
+
 import numpy as np
-from skimage.morphology import erosion, ball
 from aicsimageio.writers import OmeTiffWriter
+from skimage.morphology import ball, erosion
 
 
 def save_segmentation(
@@ -10,7 +12,7 @@ def save_segmentation(
     output_path: Path,
     fn: str,
     suffix: str = "_struct_segmentation",
-):
+) -> None:
     """save the segmentation into a tiff file
 
     Parameters:
@@ -37,7 +39,7 @@ def save_segmentation(
         OmeTiffWriter.save(data=bd, uri=out_fn, dim_order="ZYX")
 
 
-def generate_segmentation_contour(im):
+def generate_segmentation_contour(im: np.ndarray) -> np.ndarray:
     """generate the contour of the segmentation"""
 
     bd = np.logical_xor(erosion(im > 0, footprint=ball(1)), im > 0)
@@ -48,9 +50,16 @@ def generate_segmentation_contour(im):
     return bd
 
 
-def output_hook(im, names, out_flag, output_path, fn):
+def output_hook(
+    im: Sequence[np.ndarray],
+    names: Sequence[str],
+    out_flag: Sequence[bool],
+    output_path: Path,
+    fn: str,
+) -> None:
     """general hook for cutomized output"""
-    assert len(im) == len(names) and len(names) == len(out_flag)
+    if not (len(im) == len(names) == len(out_flag)):
+        raise ValueError("im, names, and out_flag must have the same length")
 
     for i in range(len(out_flag)):
         if out_flag[i]:

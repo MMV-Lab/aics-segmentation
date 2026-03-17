@@ -1,12 +1,14 @@
+from pathlib import Path
+from typing import List, Union
+
 import numpy as np
 
-from typing import List, Union
 from aicssegmentation.exceptions import ArgumentNullError
-from .workflow import Workflow
+
 from .batch_workflow import BatchWorkflow
-from .workflow_definition import WorkflowDefinition
+from .workflow import Workflow
 from .workflow_config import WorkflowConfig
-from pathlib import Path
+from .workflow_definition import WorkflowDefinition
 
 
 class WorkflowEngine:
